@@ -15,6 +15,17 @@ export function useUpdateSettingsMutation() {
 
   return useMutation({
     mutationFn: (payload: Partial<HouseholdSettings>) => updateSettings(payload),
+    // Tab-visibility toggles should flip instantly rather than after the
+    // round trip. Other fields (incl. write-only secrets) wait for the server.
+    onMutate: async (payload) => {
+      const { hiddenTabs } = payload;
+      if (!hiddenTabs) return;
+      await queryClient.cancelQueries({ queryKey: ['settings'] });
+      queryClient.setQueryData<HouseholdSettings>(['settings'], (prev) => (prev ? { ...prev, hiddenTabs } : prev));
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['settings'] });
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(['settings'], data);
     },

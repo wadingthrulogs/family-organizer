@@ -142,8 +142,9 @@ function CalendarPage() {
 
   // Fetch tasks and chores for overlay
   const { data: tasksData } = useQuery({
-    queryKey: ['tasks'],
-    queryFn: fetchTasks,
+    // Own sub-key: ['tasks'] itself holds the infinite-query shape used by the Tasks page.
+    queryKey: ['tasks', 'calendar-overlay'],
+    queryFn: () => fetchTasks(),
     staleTime: 30_000,
   });
   const { data: choresData } = useQuery({

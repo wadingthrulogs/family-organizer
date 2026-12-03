@@ -19,6 +19,15 @@ export function useUpdateUserPreferencesMutation() {
   return useMutation({
     mutationFn: (payload: Partial<Pick<UserPreferences, 'theme' | 'dashboardConfig' | 'kioskConfig' | 'hiddenTabs'>>) =>
       updateUserPreferences(payload),
+    // Reflect the change immediately; the server response (or a refetch on
+    // failure) settles it afterwards.
+    onMutate: async (payload) => {
+      await queryClient.cancelQueries({ queryKey: ['userPreferences'] });
+      queryClient.setQueryData<UserPreferences>(['userPreferences'], (prev) => (prev ? { ...prev, ...payload } : prev));
+    },
+    onError: () => {
+      queryClient.invalidateQueries({ queryKey: ['userPreferences'] });
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(['userPreferences'], data);
     },

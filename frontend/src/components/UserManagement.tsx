@@ -164,7 +164,7 @@ export default function UserManagement() {
   }
 
   return (
-    <section className="mt-10 border-t border-th-border-light pt-6">
+    <section>
       <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2 className="font-semibold text-heading">{isAdmin ? 'User Management' : 'Account'}</h2>

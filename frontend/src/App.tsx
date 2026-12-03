@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { Suspense } from 'react';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth } from './hooks/useAuth';
 import { AppLayout } from './components/layout/AppLayout.tsx';
@@ -10,15 +10,17 @@ import LoginPage from './pages/LoginPage.tsx';
 
 // Lazy: everything else. Keeps react-grid-layout, calendar/meal-plan deps,
 // and settings forms out of the main bundle (perf-audit-2026-04 §2).
-const CalendarPage = lazy(() => import('./pages/CalendarPage.tsx'));
-const TasksPage = lazy(() => import('./pages/TasksPage.tsx'));
-const ChoresPage = lazy(() => import('./pages/ChoresPage.tsx'));
-const GroceryPage = lazy(() => import('./pages/GroceryPage.tsx'));
-const InventoryPage = lazy(() => import('./pages/InventoryPage.tsx'));
-const NotificationsPage = lazy(() => import('./pages/NotificationsPage.tsx'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage.tsx'));
-const MealPlanPage = lazy(() => import('./pages/MealPlanPage.tsx'));
-const RegisterPage = lazy(() => import('./pages/RegisterPage.tsx'));
+import {
+  CalendarPage,
+  TasksPage,
+  ChoresPage,
+  GroceryPage,
+  InventoryPage,
+  NotificationsPage,
+  SettingsPage,
+  MealPlanPage,
+  RegisterPage,
+} from './routes/lazyPages';
 
 function RouteFallback() {
   return (

@@ -214,7 +214,7 @@ export default function CommuteSettings() {
   };
 
   return (
-    <section className="mt-10 border-t border-th-border-light pt-6">
+    <section>
       <h2 className="font-semibold text-heading">Commute / Routes</h2>
       <p className="text-sm text-muted mb-4">
         Configure your home address, Mapbox public token, and destinations. Each route only appears on the Commute widget during its configured time window.

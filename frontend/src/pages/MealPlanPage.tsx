@@ -68,7 +68,8 @@ export default function MealPlanPage() {
   const { data: recipesData } = useRecipes();
   const { data: inventoryData } = useInventory();
   const { data: groceryData } = useQuery({
-    queryKey: ['groceryLists'],
+    // Own sub-key: ['groceryLists'] itself is the active-lists-with-items shape used by the Grocery page.
+    queryKey: ['groceryLists', 'all-names'],
     queryFn: async () => {
       const { data } = await api.get<ApiListResponse<GroceryListItem>>('/grocery/lists');
       return data;

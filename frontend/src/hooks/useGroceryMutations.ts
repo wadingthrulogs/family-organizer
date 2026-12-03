@@ -13,6 +13,16 @@ import {
   bulkAddGroceryItems,
   addLowStockToGroceryList,
 } from '../api/grocery';
+import type { GroceryItem, GroceryList } from '../types/grocery';
+import { applyOptimisticListUpdate, settleOptimistic } from './optimisticList';
+
+const LISTS_KEY = ['groceryLists'];
+const ITEM_MUTATION_KEY = ['groceryItem'];
+
+function mapListItems(listId: number, update: (items: GroceryItem[]) => GroceryItem[]) {
+  return (lists: GroceryList[]) =>
+    lists.map((list) => (list.id === listId && list.items ? { ...list, items: update(list.items) } : list));
+}
 
 export function useCreateGroceryListMutation() {
   const queryClient = useQueryClient();
@@ -54,9 +64,17 @@ export function useUpdateGroceryItemMutation() {
   return useMutation({
     mutationFn: ({ listId, itemId, data }: { listId: number; itemId: number; data: UpdateGroceryItemPayload }) =>
       updateGroceryItem(listId, itemId, data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groceryLists'] });
-    },
+    mutationKey: ITEM_MUTATION_KEY,
+    onMutate: ({ listId, itemId, data }) =>
+      applyOptimisticListUpdate<GroceryList>(
+        queryClient,
+        LISTS_KEY,
+        mapListItems(listId, (items) =>
+          items.map((item) => (item.id === itemId ? ({ ...item, ...data } as GroceryItem) : item))
+        )
+      ),
+    onError: (_error, _variables, rollback) => rollback?.(),
+    onSettled: () => settleOptimistic(queryClient, ITEM_MUTATION_KEY, LISTS_KEY),
   });
 }
 
@@ -76,9 +94,15 @@ export function useDeleteGroceryItemMutation() {
 
   return useMutation({
     mutationFn: ({ listId, itemId }: { listId: number; itemId: number }) => deleteGroceryItem(listId, itemId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['groceryLists'] });
-    },
+    mutationKey: ITEM_MUTATION_KEY,
+    onMutate: ({ listId, itemId }) =>
+      applyOptimisticListUpdate<GroceryList>(
+        queryClient,
+        LISTS_KEY,
+        mapListItems(listId, (items) => items.filter((item) => item.id !== itemId))
+      ),
+    onError: (_error, _variables, rollback) => rollback?.(),
+    onSettled: () => settleOptimistic(queryClient, ITEM_MUTATION_KEY, LISTS_KEY),
   });
 }
 

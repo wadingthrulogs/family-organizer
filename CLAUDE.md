@@ -268,6 +268,10 @@ TZ                      # default UTC
 | `frontend/src/contexts/ThemeContext.tsx` | Theme provider |
 | `frontend/src/hooks/useAuth.tsx` | Auth state + current user (`AuthProvider` + `useAuth()`) |
 | `frontend/src/components/widgets/widgetRegistry.ts` | Dashboard widget registry |
+| `frontend/src/components/layout/navItems.ts` | Nav groups (Home / To-do / Kitchen) + utility items; single source for menu, bottom bar, tab-visibility settings |
+| `frontend/src/routes/lazyPages.ts` | Lazy route chunks + `preloadRoute()` (nav warms chunks on pointer-down / idle) |
+| `frontend/src/components/settings/*` | One component per Settings section; `SettingsPage` mounts only the one in `?section=` |
+| `frontend/src/hooks/optimisticList.ts` | Optimistic cache helpers used by grocery-item, task, and chore-assignment mutations |
 
 ### Provider Hierarchy (`main.tsx`)
 ```
@@ -310,7 +314,7 @@ All authenticated routes wrapped in `AppLayout` (header + sidebar nav).
 
 ### Mutation Hooks & Invalidation
 
-All mutation hooks follow this pattern:
+Most mutation hooks follow this pattern (tap-to-toggle mutations — grocery item, task, chore assignment — also update the cache optimistically via `optimisticList.ts`; sub-keys like `['tasks', 'calendar-overlay']` are used when a page needs a different response shape under the same prefix):
 ```ts
 useMutation({ mutationFn: ..., onSuccess: () => queryClient.invalidateQueries({ queryKey: [...] }) })
 ```

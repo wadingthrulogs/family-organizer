@@ -81,7 +81,7 @@ export default function BackupSettings() {
       <div className="flex gap-3">
         <button
           type="button"
-          className="rounded-full bg-btn-primary px-5 py-2 text-sm text-btn-primary-text disabled:opacity-50"
+          className="btn-primary btn-pill px-5 py-2 text-sm disabled:opacity-50"
           onClick={handleExport}
           disabled={exporting}
         >
@@ -89,7 +89,7 @@ export default function BackupSettings() {
         </button>
         <button
           type="button"
-          className="rounded-full border border-th-border px-5 py-2 text-sm disabled:opacity-50"
+          className="btn-secondary btn-pill px-5 py-2 text-sm disabled:opacity-50"
           onClick={handleImportClick}
           disabled={importing}
         >

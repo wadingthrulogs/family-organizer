@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { findInventoryMatch } from '../../utils/ingredientMatch';
 import type { Recipe, RecipeIngredient, IngredientStatus } from '../../types/mealPlan';
 import type { CreateRecipePayload } from '../../api/mealPlans';
 import type { InventoryItem } from '../../types/inventory';
@@ -25,9 +26,7 @@ function getIngredientStatus(
   servings: number,
   recipeServings: number
 ): { status: IngredientStatus; inStock?: number; required?: number; invItem?: InventoryItem } {
-  const invItem = ing.inventoryItemId
-    ? inventoryItems.find((i) => i.id === ing.inventoryItemId)
-    : inventoryItems.find((i) => i.name.toLowerCase().trim() === ing.name.toLowerCase().trim());
+  const invItem = findInventoryMatch(ing, inventoryItems);
 
   const required =
     ing.quantity != null ? Math.round((ing.quantity * (servings / (recipeServings || 1))) * 100) / 100 : undefined;
@@ -51,9 +50,7 @@ function getIngredientStatus(
 type RecipeAvailability = 'ready' | 'low' | 'missing' | 'none';
 
 function getRecipeAvailability(recipe: Recipe, inventoryItems: InventoryItem[], servings: number): RecipeAvailability {
-  const linked = recipe.ingredients.filter(
-    (i) => i.inventoryItemId || inventoryItems.some((inv) => inv.name.toLowerCase().trim() === i.name.toLowerCase().trim())
-  );
+  const linked = recipe.ingredients.filter((i) => findInventoryMatch(i, inventoryItems));
   if (linked.length === 0) return 'none';
 
   const statuses = linked.map((ing) => getIngredientStatus(ing, inventoryItems, servings, recipe.servings).status);
@@ -277,7 +274,7 @@ export function RecipesTab({
             <button
               type="button"
               onClick={() => { setEditingRecipe(null); setShowForm(true); }}
-              className="rounded-lg bg-btn-primary px-3 py-1.5 text-sm font-medium text-btn-primary-text"
+              className="btn-primary px-3 py-1.5 text-sm"
             >
               + New recipe
             </button>
@@ -346,6 +343,14 @@ export function RecipesTab({
                       <p className="text-sm text-secondary mt-3">{recipe.description}</p>
                     )}
 
+                    {recipe.instructions && (
+                      <div className="mt-3">
+                        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted mb-1">Instructions</h4>
+                        {/* whitespace-pre-line keeps the step-per-line layout without needing markdown */}
+                        <p className="text-sm text-secondary whitespace-pre-line">{recipe.instructions}</p>
+                      </div>
+                    )}
+
                     {/* Servings stepper */}
                     <div className="flex items-center gap-2 mt-2">
                       <span className="text-xs text-muted">Check for</span>
@@ -382,7 +387,7 @@ export function RecipesTab({
                     {recipe.ingredients.length > 0 && (
                       <ul className="space-y-1">
                         {recipe.ingredients.map((ing, i) => {
-                          const { status, inStock, required, invItem } = getIngredientStatus(
+                          const { status, invItem } = getIngredientStatus(
                             ing, inventoryItems, servings, recipe.servings
                           );
                           return (
@@ -419,7 +424,7 @@ export function RecipesTab({
                           type="button"
                           onClick={() => setShowGroceryDropdown(showGroceryDropdown === recipe.id ? null : recipe.id)}
                           disabled={addMissing.isPending}
-                          className="text-xs font-medium text-btn-primary-text bg-btn-primary rounded-lg px-3 py-1.5 disabled:opacity-50"
+                          className="text-xs btn-primary px-3 py-1.5 disabled:opacity-50"
                         >
                           🛒 Add missing to grocery ▾
                         </button>
@@ -489,7 +494,7 @@ export function RecipesTab({
         <div className="flex justify-end gap-2">
           <button
             type="button"
-            className="rounded-full border border-th-border px-4 py-2 text-sm text-secondary"
+            className="btn-secondary btn-pill px-4 py-2 text-sm text-secondary"
             onClick={() => setConfirmDeleteRecipe(null)}
           >
             Cancel
@@ -584,7 +589,7 @@ export function RecipesTab({
                   type="button"
                   onClick={handleTextImport}
                   disabled={bulkImport.isPending || !importText.trim()}
-                  className="rounded-lg bg-btn-primary px-4 py-2 text-sm font-medium text-btn-primary-text disabled:opacity-50"
+                  className="btn-primary px-4 py-2 text-sm disabled:opacity-50"
                 >
                   {bulkImport.isPending ? 'Importing…' : 'Import'}
                 </button>
@@ -595,7 +600,7 @@ export function RecipesTab({
                 <button
                   type="button"
                   onClick={closeImport}
-                  className="rounded-lg bg-btn-primary px-4 py-2 text-sm font-medium text-btn-primary-text"
+                  className="btn-primary px-4 py-2 text-sm"
                 >
                   Done
                 </button>

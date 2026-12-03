@@ -254,7 +254,7 @@ export default function ServerSettings() {
               <div className="flex justify-end">
                 <button
                   type="button"
-                  className="rounded-full bg-btn-primary px-6 py-2 text-sm text-btn-primary-text disabled:opacity-50"
+                  className="btn-primary btn-pill px-6 py-2 text-sm disabled:opacity-50"
                   disabled={srvSaving}
                   onClick={async () => {
                     setSrvSaving(true);

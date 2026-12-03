@@ -135,7 +135,7 @@ export default function GeneralSettings({ isAdmin }: { isAdmin: boolean }) {
           <div className="md:col-span-2 flex justify-end gap-3">
             <button
               type="button"
-              className="rounded-full border border-th-border px-5 py-2 text-sm"
+              className="btn-secondary btn-pill px-5 py-2 text-sm"
               disabled={!isDirty || saving}
               onClick={() => {
                 setFormState(mapSettingsToFormState(data));
@@ -146,7 +146,7 @@ export default function GeneralSettings({ isAdmin }: { isAdmin: boolean }) {
             </button>
             <button
               type="submit"
-              className="rounded-full bg-btn-primary px-5 py-2 text-sm text-btn-primary-text disabled:opacity-50"
+              className="btn-primary btn-pill px-5 py-2 text-sm disabled:opacity-50"
               disabled={!isDirty || saving}
             >
               {saving ? 'Saving…' : 'Save changes'}

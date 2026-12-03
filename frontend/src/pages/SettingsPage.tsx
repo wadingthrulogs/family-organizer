@@ -10,6 +10,7 @@ import WeatherSettings from '../components/settings/WeatherSettings';
 import GoogleCalendarSettings from '../components/settings/GoogleCalendarSettings';
 import ServerSettings from '../components/settings/ServerSettings';
 import BackupSettings from '../components/settings/BackupSettings';
+import GuestDisplaySettings from '../components/settings/GuestDisplaySettings';
 
 interface SectionDef {
   key: string;
@@ -40,6 +41,7 @@ function buildGroups(isAdmin: boolean): SectionGroup[] {
         { key: 'weather', label: 'Weather', desc: 'Location and units', icon: '⛅' },
         { key: 'commute', label: 'Commute', desc: 'Home address and route ETAs', icon: '🚗' },
         { key: 'google', label: 'Google Calendar', desc: 'Connected accounts and sync', icon: '📅' },
+        { key: 'guest', label: 'Guest display', desc: 'Wi-Fi QR, reading list, display PIN', icon: '🛋️' },
       ],
     },
   ];
@@ -73,6 +75,8 @@ function SectionBody({ sectionKey, isAdmin }: { sectionKey: string; isAdmin: boo
       return <CommuteSettings />;
     case 'google':
       return <GoogleCalendarSettings />;
+    case 'guest':
+      return <GuestDisplaySettings />;
     case 'server':
       return <ServerSettings />;
     case 'backup':

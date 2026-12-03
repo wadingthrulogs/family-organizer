@@ -6,6 +6,8 @@ import { AppLayout } from './components/layout/AppLayout.tsx';
 // Eager: entry-point routes used on cold load (kiosk + dashboard + login).
 import DashboardPage from './pages/DashboardPage.tsx';
 import KioskPage from './pages/KioskPage.tsx';
+import GuestPage from './pages/GuestPage.tsx';
+import { useFollowDisplayCommands } from './lib/displayControl';
 import LoginPage from './pages/LoginPage.tsx';
 
 // Lazy: everything else. Keeps react-grid-layout, calendar/meal-plan deps,
@@ -30,12 +32,18 @@ function RouteFallback() {
   );
 }
 
+/** Renders nothing; makes the wall display follow remote layout commands. */
+function DisplayCommandFollower() {
+  useFollowDisplayCommands();
+  return null;
+}
+
 function App() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-page">
+      <div className="page-root flex min-h-screen items-center justify-center">
         <div className="text-center space-y-3">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-th-border border-t-btn-primary" />
           <p className="text-sm text-muted">Loading…</p>
@@ -58,8 +66,10 @@ function App() {
 
   return (
     <Suspense fallback={<RouteFallback />}>
+      <DisplayCommandFollower />
       <Routes>
         <Route path="kiosk" element={<KioskPage />} />
+        <Route path="guest" element={<GuestPage />} />
         <Route element={<AppLayout />}>
           <Route index element={<DashboardPage />} />
           <Route path="calendar" element={<CalendarPage />} />

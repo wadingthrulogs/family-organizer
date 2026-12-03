@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import { requireAuth } from '../middleware/require-auth.js';
 import { prisma } from '../lib/prisma.js';
+import { findInventoryMatch } from '../utils/ingredient-match.js';
 import { asyncHandler } from '../utils/async-handler.js';
 import { parseBulkLine } from '../utils/parse-bulk-line.js';
 
@@ -28,6 +29,7 @@ const createRecipeSchema = z.object({
   prepMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
   cookMinutes: z.coerce.number().int().min(0).max(1440).nullable().optional(),
   sourceUrl: z.string().trim().url().nullable().optional().or(z.literal('')),
+  instructions: z.string().trim().max(10000).nullable().optional(),
   ingredients: z
     .array(
       z.object({
@@ -90,8 +92,6 @@ async function checkIngredientsAgainstInventory(
 ) {
   // Bulk-fetch all inventory items once
   const allInventory = await prisma.inventoryItem.findMany();
-  const byId = new Map(allInventory.map((i) => [i.id, i]));
-  const byName = new Map(allInventory.map((i) => [i.name.toLowerCase().trim(), i]));
 
   type Status = 'ok' | 'low' | 'missing' | 'unlinked';
   const results: Array<{
@@ -105,9 +105,7 @@ async function checkIngredientsAgainstInventory(
   }> = [];
 
   for (const ing of ingredients) {
-    const invItem = ing.inventoryItemId
-      ? byId.get(ing.inventoryItemId)
-      : byName.get(ing.name.toLowerCase().trim());
+    const invItem = findInventoryMatch(ing, allInventory);
 
     const required =
       ing.quantity != null ? Math.round((ing.quantity * (requestedServings / (recipeServings || 1))) * 100) / 100 : undefined;
@@ -149,14 +147,16 @@ async function checkIngredientsAgainstInventory(
 
 mealPlansRouter.get(
   '/recipes',
-  asyncHandler(async (req, res) => {
-    const userId = req.session.userId!;
+  asyncHandler(async (_req, res) => {
+    // Recipes are household-wide, like tasks, chores, grocery and meal plans.
+    // They used to be filtered to createdByUserId, which made them the only
+    // user-private resource in the app — and inconsistently so, since
+    // GET/PATCH/DELETE on /recipes/:id never checked ownership. You could edit
+    // someone's recipe if you knew the id, just not see it in the list.
+    // createdByUserId is retained for attribution only.
     const [items, total] = await Promise.all([
-      prisma.recipe.findMany({
-        where: { createdByUserId: userId },
-        orderBy: { title: 'asc' },
-      }),
-      prisma.recipe.count({ where: { createdByUserId: userId } }),
+      prisma.recipe.findMany({ orderBy: { title: 'asc' } }),
+      prisma.recipe.count(),
     ]);
 
     res.json({
@@ -180,6 +180,7 @@ mealPlansRouter.post(
         prepMinutes: payload.prepMinutes ?? null,
         cookMinutes: payload.cookMinutes ?? null,
         sourceUrl: payload.sourceUrl || null,
+        instructions: payload.instructions ?? null,
         ingredientsJson: serializeIngredients(payload.ingredients),
         createdByUserId: userId,
       },
@@ -220,6 +221,7 @@ mealPlansRouter.patch(
     if (payload.prepMinutes !== undefined) data.prepMinutes = payload.prepMinutes ?? null;
     if (payload.cookMinutes !== undefined) data.cookMinutes = payload.cookMinutes ?? null;
     if (payload.sourceUrl !== undefined) data.sourceUrl = payload.sourceUrl || null;
+    if (payload.instructions !== undefined) data.instructions = payload.instructions ?? null;
     if (payload.ingredients !== undefined) data.ingredientsJson = serializeIngredients(payload.ingredients);
 
     try {

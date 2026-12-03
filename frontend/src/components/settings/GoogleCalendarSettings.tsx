@@ -133,7 +133,7 @@ export default function GoogleCalendarSettings() {
             {integrationFetching ? <span className="text-faint">Refreshing…</span> : null}
             <button
               type="button"
-              className="rounded-full border border-th-border px-4 py-1.5 text-xs font-medium text-heading"
+              className="btn-secondary btn-pill px-4 py-1.5 text-xs text-heading"
               onClick={() => handleGoogleConnect()}
               disabled={connecting}
             >
@@ -182,7 +182,7 @@ export default function GoogleCalendarSettings() {
                   <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
-                      className="rounded-full border border-th-border px-3 py-1 text-xs"
+                      className="btn-secondary btn-pill px-3 py-1 text-xs"
                       onClick={() => handleGoogleSync(account.id)}
                       disabled={syncing}
                     >
@@ -190,7 +190,7 @@ export default function GoogleCalendarSettings() {
                     </button>
                     <button
                       type="button"
-                      className="rounded-full border border-th-border px-3 py-1 text-xs"
+                      className="btn-secondary btn-pill px-3 py-1 text-xs"
                       onClick={() => handleGoogleFullSync(account.id)}
                       disabled={syncing}
                       title="Clears sync tokens and re-fetches every event from Google. Use this to repair drift or remove stale events."
@@ -252,7 +252,7 @@ export default function GoogleCalendarSettings() {
           <div className="mt-5 flex flex-wrap gap-3">
             <button
               type="button"
-              className="rounded-full border border-th-border px-5 py-2 text-sm"
+              className="btn-secondary btn-pill px-5 py-2 text-sm"
               onClick={async () => {
                 try {
                   const result = await syncAllGoogle.mutateAsync();

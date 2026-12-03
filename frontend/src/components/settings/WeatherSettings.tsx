@@ -60,7 +60,7 @@ export default function WeatherSettings() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="rounded-full bg-btn-primary px-5 py-2 text-sm text-btn-primary-text disabled:opacity-50"
+            className="btn-primary btn-pill px-5 py-2 text-sm disabled:opacity-50"
           >
             {saving ? 'Saving…' : saved ? '✓ Saved' : 'Save'}
           </button>

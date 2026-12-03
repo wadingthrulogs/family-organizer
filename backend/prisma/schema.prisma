@@ -48,8 +48,12 @@ model UserPreference {
   id              Int      @id @default(autoincrement())
   userId          Int      @unique
   theme           String   @default("default")
+  seasonalTheme   Boolean  @default(false)
   dashboardConfig String?
   kioskConfig     String?
+  guestConfig     String?
+  /// JSON array of named layout snapshots the user can restore (see routes/settings.ts).
+  layoutSnapshots String?
   hiddenTabs      String?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -278,6 +282,7 @@ model InventoryItem {
   lowStockThreshold Float?
   notes             String?
   isPreparedMeal    Boolean  @default(false)
+  isDrinkFridge     Boolean  @default(false)
   dateAdded         DateTime @default(now())
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
@@ -445,6 +450,7 @@ model Recipe {
   prepMinutes     Int?
   cookMinutes     Int?
   sourceUrl       String?
+  instructions    String?
   ingredientsJson String   @default("[]")
   createdByUserId Int
   sourceInventoryItemId Int? @unique

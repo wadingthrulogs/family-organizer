@@ -17,7 +17,7 @@ export function useUpdateUserPreferencesMutation() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (payload: Partial<Pick<UserPreferences, 'theme' | 'dashboardConfig' | 'kioskConfig' | 'hiddenTabs'>>) =>
+    mutationFn: (payload: Partial<Pick<UserPreferences, 'theme' | 'seasonalTheme' | 'dashboardConfig' | 'kioskConfig' | 'guestConfig' | 'hiddenTabs'>>) =>
       updateUserPreferences(payload),
     // Reflect the change immediately; the server response (or a refetch on
     // failure) settles it afterwards.

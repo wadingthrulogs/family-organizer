@@ -30,6 +30,7 @@ type FormState = {
   notes: string;
   dateAdded: string;
   isPreparedMeal: boolean;
+  isDrinkFridge: boolean;
 };
 
 const emptyForm: FormState = {
@@ -41,6 +42,7 @@ const emptyForm: FormState = {
   notes: '',
   dateAdded: toDateInputValue(),
   isPreparedMeal: false,
+  isDrinkFridge: false,
 };
 
 function formFromItem(item: InventoryItem): FormState {
@@ -53,6 +55,7 @@ function formFromItem(item: InventoryItem): FormState {
     notes: item.notes ?? '',
     dateAdded: item.dateAdded ? item.dateAdded.slice(0, 10) : '',
     isPreparedMeal: item.isPreparedMeal ?? false,
+    isDrinkFridge: item.isDrinkFridge ?? false,
   };
 }
 
@@ -227,6 +230,7 @@ function InventoryPage() {
       notes: form.notes || null,
       dateAdded: form.dateAdded || null,
       isPreparedMeal: form.isPreparedMeal,
+      isDrinkFridge: form.isDrinkFridge,
     });
     announce(`${form.name} added to inventory.`);
     setForm(emptyForm);
@@ -247,6 +251,7 @@ function InventoryPage() {
         notes: form.notes || null,
         dateAdded: form.dateAdded || null,
         isPreparedMeal: form.isPreparedMeal,
+      isDrinkFridge: form.isDrinkFridge,
       },
     });
     announce(`${form.name} updated.`);
@@ -310,7 +315,7 @@ function InventoryPage() {
           </button>
           <button
             type="button"
-            className="rounded-full border border-th-border px-4 py-2 text-sm text-primary disabled:opacity-50"
+            className="btn-secondary btn-pill px-4 py-2 text-sm text-primary disabled:opacity-50"
             disabled={exporting || items.length === 0}
             onClick={handleExport}
           >
@@ -318,7 +323,7 @@ function InventoryPage() {
           </button>
           <button
             type="button"
-            className="rounded-full border border-th-border px-4 py-2 text-sm text-primary"
+            className="btn-secondary btn-pill px-4 py-2 text-sm text-primary"
             title="Add multiple items at once using plain text — one item per line"
             onClick={() => { setBulkAddOpen((v) => !v); setBulkAddText(''); setComposerOpen(false); setEditingItem(null); }}
           >
@@ -326,7 +331,7 @@ function InventoryPage() {
           </button>
           <button
             type="button"
-            className="rounded-full border border-th-border px-4 py-2 text-sm text-primary"
+            className="btn-secondary btn-pill px-4 py-2 text-sm text-primary"
             title="Upload a photo of a recipe or ingredient list and add the items with AI"
             onClick={() => { setRecipeUploadOpen(true); setBulkAddOpen(false); setComposerOpen(false); setEditingItem(null); }}
           >
@@ -334,7 +339,7 @@ function InventoryPage() {
           </button>
           <button
             type="button"
-            className="rounded-full bg-btn-primary px-4 py-2 text-sm text-btn-primary-text"
+            className="btn-primary btn-pill px-4 py-2 text-sm"
             onClick={() => { setBulkAddOpen(false); composerOpen ? handleCancel() : handleOpenCreate(); }}
           >
             {composerOpen ? 'Close form' : 'Add item'}
@@ -393,7 +398,7 @@ function InventoryPage() {
           <div className="mt-3 flex gap-2">
             <button
               type="button"
-              className="rounded-full bg-btn-primary px-4 py-2 text-sm text-btn-primary-text disabled:opacity-40"
+              className="btn-primary btn-pill px-4 py-2 text-sm disabled:opacity-40"
               disabled={bulkAdd.isPending || !bulkAddText.trim()}
               onClick={async () => {
                 await bulkAdd.mutateAsync(bulkAddText);
@@ -405,7 +410,7 @@ function InventoryPage() {
             </button>
             <button
               type="button"
-              className="rounded-full border border-th-border px-4 py-2 text-sm text-secondary"
+              className="btn-secondary btn-pill px-4 py-2 text-sm text-secondary"
               onClick={() => { setBulkAddOpen(false); setBulkAddText(''); }}
             >
               Cancel
@@ -532,6 +537,12 @@ function InventoryPage() {
                             className="rounded-full border border-th-border bg-page px-2 py-0.5 text-xs text-muted"
                             title="Prepared meal — available as a recipe in meal planning"
                           >🍱 Meal</span>
+                        )}
+                        {item.isDrinkFridge && (
+                          <span
+                            className="rounded-full border border-th-border bg-page px-2 py-0.5 text-xs text-muted"
+                            title="Drink fridge — shown on the guest display's drink board"
+                          >🥤 Drinks</span>
                         )}
                         {low && (
                           <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-xs text-amber-700">Low</span>
@@ -702,7 +713,7 @@ function InventoryPage() {
                       type="button"
                       aria-label="Increase quantity"
                       disabled={loadingQtyItemId === item.id}
-                      className="flex h-10 w-10 items-center justify-center rounded-full border border-th-border text-lg text-muted disabled:opacity-40"
+                      className="flex h-10 w-10 items-center justify-center btn-secondary btn-pill text-lg text-muted disabled:opacity-40"
                       onClick={() => updateItem.mutate({ itemId: item.id, data: { quantity: item.quantity + 1 } })}
                     >+</button>
                     <button
@@ -830,6 +841,14 @@ function InventoryPage() {
                           🍱 Meal
                         </span>
                       )}
+                      {item.isDrinkFridge && (
+                        <span
+                          className="ml-2 rounded-full border border-th-border bg-page px-2 py-0.5 text-xs text-muted"
+                          title="Drink fridge — shown on the guest display's drink board"
+                        >
+                          🥤 Drinks
+                        </span>
+                      )}
                       {low && (
                         <span className="ml-2 rounded-full border border-amber-300 bg-amber-100 px-2 py-0.5 text-xs text-amber-700">
                           Low
@@ -954,7 +973,7 @@ function InventoryPage() {
                         )}
                         <button
                           type="button"
-                          className="rounded-full border border-th-border px-3 py-2 text-xs text-secondary"
+                          className="btn-secondary btn-pill px-3 py-2 text-xs text-secondary"
                           onClick={() => handleOpenEdit(item)}
                         >
                           Edit
@@ -971,7 +990,7 @@ function InventoryPage() {
                             </button>
                             <button
                               type="button"
-                              className="rounded-full border border-th-border px-2 py-2 text-xs text-muted"
+                              className="btn-secondary btn-pill px-2 py-2 text-xs text-muted"
                               onClick={() => setConfirmDeleteId(null)}
                             >
                               ✕
@@ -1105,17 +1124,31 @@ function InventoryForm({
           </span>
         </span>
       </label>
+      <label className="md:col-span-2 flex items-start gap-2 text-sm font-semibold text-form-label">
+        <input
+          type="checkbox"
+          className="mt-0.5 h-4 w-4"
+          checked={form.isDrinkFridge}
+          onChange={(e) => onChange('isDrinkFridge', e.target.checked)}
+        />
+        <span>
+          🥤 Drink fridge
+          <span className="block text-xs font-normal text-muted">
+            Lists it on the guest display’s drink board. Quantity 0 shows as “out”.
+          </span>
+        </span>
+      </label>
       <div className="md:col-span-2 flex justify-end gap-3">
         <button
           type="button"
-          className="rounded-full border border-th-border px-5 py-2 text-sm"
+          className="btn-secondary btn-pill px-5 py-2 text-sm"
           onClick={onCancel}
         >
           Cancel
         </button>
         <button
           type="submit"
-          className="rounded-full bg-btn-primary px-5 py-2 text-sm text-btn-primary-text disabled:opacity-50"
+          className="btn-primary btn-pill px-5 py-2 text-sm disabled:opacity-50"
           disabled={isSubmitting || !form.name.trim()}
         >
           {isSubmitting ? 'Saving…' : submitLabel}

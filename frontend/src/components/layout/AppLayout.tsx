@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Suspense, useEffect, useMemo, useState } from 'react';
 import { useSettings } from '../../hooks/useSettings';
+import { useToday } from '../../hooks/useToday';
 import { useAuth } from '../../hooks/useAuth';
 import { useUserPreferences } from '../../hooks/useUserPreferences';
 import { preloadRoute, preloadRoutesWhenIdle } from '../../routes/lazyPages';
@@ -41,13 +42,24 @@ export function AppLayout() {
   const bgImageUrl = isDashboard ? prefs?.dashboardConfig?.preferences?.backgroundImageUrl : undefined;
   const bgOpacity = isDashboard ? (prefs?.dashboardConfig?.preferences?.backgroundOverlay ?? 1) : 0;
   const bgFit = isDashboard ? (prefs?.dashboardConfig?.preferences?.backgroundFit ?? 'cover') : 'cover';
+
+  // A user-uploaded photo takes precedence over the theme's own background
+  // (painted by body::before — see index.css).
+  useEffect(() => {
+    if (bgImageUrl) document.body.dataset.userBg = '';
+    else delete document.body.dataset.userBg;
+    return () => { delete document.body.dataset.userBg; };
+  }, [bgImageUrl]);
+  // Same frozen-at-mount trap the widgets had: with [] this header kept
+  // showing whichever day the app was opened on.
+  const dayKey = useToday();
   const formattedDate = useMemo(() => {
     return new Intl.DateTimeFormat(undefined, {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
     }).format(new Date());
-  }, []);
+  }, [dayKey]);
   const householdName = settings?.householdName?.trim() ? settings.householdName : 'Harbor Family';
   const hiddenTabs = settings?.hiddenTabs;
   const bottomTabKeys = prefs?.dashboardConfig?.preferences?.bottomTabKeys ?? DEFAULT_BOTTOM_TAB_KEYS;
@@ -104,7 +116,7 @@ export function AppLayout() {
   const widthClass = isDashboard ? 'max-w-[1800px]' : 'max-w-6xl';
 
   return (
-    <div className="min-h-screen bg-page">
+    <div className="page-root min-h-screen">
       {bgImageUrl && (
         <div
           className="fixed inset-0 pointer-events-none"
@@ -143,7 +155,7 @@ export function AppLayout() {
                     end={item.to === '/'}
                     {...preloadHandlers(item)}
                     className={({ isActive }) =>
-                      `inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-[0.95em] font-medium touch-manipulation ${
+                      `inline-flex min-h-[48px] shrink-0 items-center gap-1.5 rounded-pill px-3.5 text-[0.95em] font-medium touch-manipulation ${
                         isActive ? 'bg-nav-active text-nav-active-text' : 'bg-nav-pill text-nav-pill-text'
                       }`
                     }
